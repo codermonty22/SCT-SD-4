@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional E-commerce Data Extractor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #5eae7f;
+            --secondary-color: #d9f0e1;
+            --success-color: #5eae7f;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --dark-color: #2f6174;
+            --light-color: #d9f0e1;
+            --border-color: #e5e7eb;
+            --text-primary: #111827;
+            --text-secondary: #2f6174;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(180deg, #d9f0e1 25%, #5eae7f 25%, #5eae7f 50%, #2f6174 50%, #2f6174 75%, #144a6a 75%);
+            --gradient-secondary: linear-gradient(135deg, #d9f0e1 0%, #5eae7f 100%);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gradient-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Floating Action Button */
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(94, 174, 127, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+            z-index: 1100;
+        }
+
+        .floating-action:hover {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+            box-shadow: 0 10px 25px rgba(94, 174, 127, 0.8);
+        }
+
+        /* Modal Overlay */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1200;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Modal Content */
+        .modal-content {
+            background-color: #144a6a;
+            margin: auto;
+            padding: 20px 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            color: white;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* Modal Header */
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Close Button */
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--danger-color);
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, #144a6a 0%, #2f6174 33%, #5eae7f 66%, #d9f0e1 100%);
+            color: white;
+            padding: 20px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: inset 5px 0 10px rgba(0,0,0,0.2);
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-nav a {
+            color: #e0e7ff;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.4s ease, color 0.4s ease;
+            font-weight: 600;
+            box-shadow: 0 0 5px transparent;
+        }
+
+        .sidebar-nav a:hover {
+            background: linear-gradient(90deg, #5eae7f, #2f6174);
+            color: white;
+            box-shadow: 0 0 10px #5eae7f;
+        }
+
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, #144a6a, #5eae7f);
+            color: white;
+            box-shadow: 0 0 15px #144a6a;
+        }
+
+        .main-container {
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .main-container.sidebar-open {
+            margin-left: 280px;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #d9f0e1, #5eae7f);
+            padding: 20px 40px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 4px solid #144a6a;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            animation: multicolor 6s ease infinite;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.15);
+        }
+
+        @keyframes multicolor {
+            0% { color: #5eae7f; }
+            25% { color: #d9f0e1; }
+            50% { color: #2f6174; }
+            75% { color: #144a6a; }
+            100% { color: #5eae7f; }
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-left: auto;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--success-color);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px var(--success-color);
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border-left: 6px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(94, 174, 127, 0.4);
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(94, 174, 127, 0.3);
+        }
+
+        .stat-change {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-change.positive {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+            font-weight: 600;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: 2px solid transparent;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 15px 30px rgba(94, 174, 127, 0.3);
+        }
+
+        .card-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px var(--primary-color);
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group-prepend {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .input-group .form-control {
+            padding-left: 45px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: #6fcf97;
+            color: #144a6a;
+            box-shadow: 0 6px 18px rgba(111, 207, 151, 0.7);
+        }
+
+        .btn-primary:hover {
+            background: #58b37a;
+            color: #0f3a52;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(88, 179, 122, 0.9);
+        }
+
+        .btn-success {
+            background: #81c784;
+            color: #1b4332;
+            box-shadow: 0 6px 18px rgba(129, 199, 132, 0.7);
+        }
+
+        .btn-success:hover {
+            background: #66bb6a;
+            color: #144a2a;
+            box-shadow: 0 12px 30px rgba(102, 187, 106, 0.9);
+        }
+
+        .btn-warning {
+            background: #f0b67f;
+            color: #663c00;
+            box-shadow: 0 6px 18px rgba(240, 182, 127, 0.7);
+        }
+
+        .btn-warning:hover {
+            background: #d9a15a;
+            color: #4d2f00;
+            box-shadow: 0 12px 30px rgba(217, 161, 90, 0.9);
+        }
+
+        .btn-danger {
+            background: #ef9a9a;
+            color: #660000;
+            box-shadow: 0 6px 18px rgba(239, 154, 154, 0.7);
+        }
+
+        .btn-danger:hover {
+            background: #e57373;
+            color: #4d0000;
+            box-shadow: 0 12px 30px rgba(229, 115, 115, 0.9);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #6fcf97;
+            border: 2px solid #6fcf97;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: #6fcf97;
+            color: #144a6a;
+            box-shadow: 0 6px 18px rgba(111, 207, 151, 0.7);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--light-color);
+            border-radius: 8px;
+            transition: background 0.3s ease;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .checkbox-item:hover {
+            background: #c7e6d1;
+        }
+
+        .progress-container {
+            margin: 30px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), #10b981);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .results-table th {
+            background: var(--dark-color);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .results-table tr:hover {
+            background: var(--light-color);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border-color: var(--success-color);
+            color: #065f46;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-color: var(--warning-color);
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border-color: var(--danger-color);
+            color: #991b1b;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            border-color: var(--primary-color);
+            color: #1e40af;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--light-color);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .analytics-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .template-card {
+            background: white;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-robot"></i> Scraper Pro</h2>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="#" class="nav-link active" data-tab="scraper"><i class="fas fa-search"></i> New Extraction</a></li>
+            <li><a href="#" class="nav-link" data-tab="history"><i class="fas fa-history"></i> Job History</a></li>
+            <li><a href="#" class="nav-link" data-tab="analytics"><i class="fas fa-chart-line"></i> Analytics</a></li>
+            <li><a href="#" class="nav-link" data-tab="scheduler"><i class="fas fa-clock"></i> Scheduler</a></li>
+            <li><a href="#" class="nav-link" data-tab="templates"><i class="fas fa-template"></i> Templates</a></li>
+            <li><a href="#" class="nav-link" data-tab="settings"><i class="fas fa-cog"></i> Settings</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container" id="mainContainer">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="header-title">E-commerce Data Extractor</h1>
+            </div>
+            <div class="header-right">
+                <div class="status-indicator">
+                    <i class="fas fa-circle"></i>
+                    <span>Backend Online</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Dashboard Stats -->
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>Total Extractions</h3>
+                    <div class="stat-number" id="totalExtractions">0</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> 12% this month
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Success Rate</h3>
+                    <div class="stat-number" id="successRate">0%</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> 5% improvement
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Products Scraped</h3>
+                    <div class="stat-number" id="totalProducts">0</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> 234 this week
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Avg Execution Time</h3>
+                    <div class="stat-number" id="avgTime">0s</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-arrow-down"></i> 15% faster
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <div class="tab active" data-tab="scraper">
+                    <i class="fas fa-search"></i> New Extraction
+                </div>
+                <div class="tab" data-tab="history">
+                    <i class="fas fa-history"></i> History
+                </div>
+                <div class="tab" data-tab="analytics">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </div>
+                <div class="tab" data-tab="templates">
+                    <i class="fas fa-templates"></i> Templates
+                </div>
+            </div>
+
+            <!-- Scraper Tab -->
+            <div class="tab-content active" id="scraper-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-cogs"></i> Configure Extraction</h2>
+                        <button class="btn btn-outline" onclick="loadTemplate()">
+                            <i class="fas fa-download"></i> Load Template
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <form id="scraperForm">
+                            <div class="form-grid">
+                                <div>
+                                    <div class="form-group">
+                                    <label class="form-label">Target Website URL</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <i class="fas fa-globe"></i>
+                                        </div>
+                                        <input type="url" class="form-control" id="websiteUrl" 
+                                               placeholder="https://example-store.com/products" required>
+                                    </div>
+                                    <div id="urlValidation" class="hidden"></div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Product Category</label>
+                                    <input type="text" class="form-control" id="productCategory" placeholder="e.g., teddy bear soft toys">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Maximum Products</label>
+                                    <select class="form-control" id="maxProducts">
+                                        <option value="5">5 Products</option>
+                                        <option value="10" selected>10 Products</option>
+                                    </select>
+                                </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Request Delay</label>
+                                        <select class="form-control" id="delay">
+                                            <option value="1">1 second (Fast)</option>
+                                            <option value="2" selected>2 seconds (Balanced)</option>
+                                            <option value="3">3 seconds (Safe)</option>
+                                            <option value="5">5 seconds (Very Safe)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="form-group">
+                                        <label class="form-label">Data Fields to Extract</label>
+                                        <div class="checkbox-grid">
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractNames" checked>
+                                                <label for="extractNames">Product Names</label>
+                                            </div>
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractPrices" checked>
+                                                <label for="extractPrices">Prices</label>
+                                            </div>
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractRatings" checked>
+                                                <label for="extractRatings">Ratings</label>
+                                            </div>
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractAvailability" checked>
+                                                <label for="extractAvailability">Availability</label>
+                                            </div>
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractDescriptions">
+                                                <label for="extractDescriptions">Descriptions</label>
+                                            </div>
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractImages">
+                                                <label for="extractImages">Image URLs</label>
+                                            </div>
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractCategories">
+                                                <label for="extractCategories">Categories</label>
+                                            </div>
+                                            <div class="checkbox-item">
+                                                <input type="checkbox" id="extractBrands">
+                                                <label for="extractBrands">Brands</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="progress-container hidden" id="progressContainer">
+                                <h3>Extraction Progress</h3>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <div class="progress-text">
+                                    <span id="progressText">0% Complete</span>
+                                    <span id="progressProducts">0 products extracted</span>
+                                </div>
+                                <div id="progressLogs" style="margin-top: 15px; font-size: 0.9rem; color: var(--text-secondary);"></div>
+                            </div>
+
+                            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-play"></i> Start Extraction
+                                </button>
+                                <button type="button" class="btn btn-outline" onclick="validateUrl()">
+                                    <i class="fas fa-check-circle"></i> Validate URL
+                                </button>
+                                <button type="button" class="btn btn-outline" onclick="previewScraping()">
+                                    <i class="fas fa-eye"></i> Preview
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Card -->
+                <div class="card hidden" id="resultsCard">
+                    <div class="card-header">
+                        <h2><i class="fas fa-table"></i> Extraction Results</h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-success" onclick="exportData('csv')">
+                                <i class="fas fa-file-csv"></i> Export CSV
+                            </button>
+                            <button class="btn btn-warning" onclick="exportData('excel')">
+                                <i class="fas fa-file-excel"></i> Export Excel
+                            </button>
+                            <button class="btn btn-outline" onclick="exportData('json')">
+                                <i class="fas fa-file-code"></i> Export JSON
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="resultsSummary" class="alert alert-success">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Successfully extracted data from <strong id="summaryProducts">0</strong> products</span>
+                        </div>
+                        
+                        <div style="overflow-x: auto;">
+                            <table class="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Price</th>
+                                        <th>Rating</th>
+                                        <th>Availability</th>
+                                        <th>Category</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsTableBody">
+                                    <!-- Results populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div class="tab-content" id="history-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-history"></i> Scraping History</h2>
+                        <div class="search-container" style="max-width: 300px;">
+                            <div class="search-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <input type="text" class="search-input" placeholder="Search jobs..." id="historySearch">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="historyContainer">
+                            <!-- Job history populated by JavaScript -->
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="btn btn-outline" onclick="loadMoreHistory()">
+                                <i class="fas fa-plus"></i> Load More
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-content" id="analytics-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-line"></i> Analytics Dashboard</h2>
+                        <select class="form-control" style="max-width: 150px;" id="analyticsTimeframe">
+                            <option value="7">Last 7 days</option>
+                            <option value="30" selected>Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <div class="analytics-charts">
+                            <div class="chart-container">
+                                <h3>Price Trends</h3>
+                                <canvas id="priceChart" width="400" height="200"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h3>Extraction Success Rate</h3>
+                                <canvas id="successChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Tab -->
+            <div class="tab-content" id="templates-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-templates"></i> Scraping Templates</h2>
+                        <button class="btn btn-primary" onclick="showCreateTemplate()">
+                            <i class="fas fa-plus"></i> Create Template
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="template-grid" id="templatesGrid">
+                            <!-- Templates populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="templateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Scraping Template</h3>
+                <button class="close-btn" onclick="closeModal('templateModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="templateForm">
+                <div class="form-group">
+                    <label class="form-label">Template Name</label>
+                    <input type="text" class="form-control" id="templateName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" id="templateDescription" rows="3"></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('templateModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Template</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="floating-action" onclick="quickScrape()">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h3>Processing Request...</h3>
+            <p>Please wait while we process your scraping job</p>
+        </div>
+    </div>
+
+    <script>
+        // =============================================================================
+        // GLOBAL VARIABLES
+        // =============================================================================
+        
+        let currentJobId = null;
+        let statusInterval = null;
+        let currentPage = 1;
+        let scrapingTemplates = {};
+        
+        const API_BASE = 'http://localhost:5000/api';
+
+        // =============================================================================
+        // API COMMUNICATION
+        // =============================================================================
+        
+        class API {
+            static async request(endpoint, options = {}) {
+                try {
+                    const response = await fetch(`${API_BASE}${endpoint}`, {
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...options.headers
+                        },
+                        ...options
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || `HTTP ${response.status}`);
+                    }
+
+                    return await response.json();
+                } catch (error) {
+                    console.error(`API Error (${endpoint}):`, error);
+                    throw error;
+                }
+            }
+
+            static async startScraping(url, settings) {
+                return this.request('/scrape', {
+                    method: 'POST',
+                    body: JSON.stringify({ url, settings })
+                });
+            }
+
+            static async getJobStatus(jobId) {
+                return this.request(`/scrape/status/${jobId}`);
+            }
+
+            static async getJobsHistory(page = 1, limit = 20) {
+                return this.request(`/jobs?page=${page}&limit=${limit}`);
+            }
+
+            static async getDashboardAnalytics() {
+                return this.request('/analytics/dashboard');
+            }
+
+            static async getPriceTrends(days = 30) {
+                return this.request(`/analytics/price-trends?days=${days}`);
+            }
+
+            static async getTemplates() {
+                return this.request('/templates');
+            }
+
+            static async validateUrl(url) {
+                return this.request('/validate-url', {
+                    method: 'POST',
+                    body: JSON.stringify({ url })
+                });
+            }
+
+            static async exportData(jobId, format) {
+                const response = await fetch(`${API_BASE}/export/${jobId}/${format}`);
+                
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+                
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = `products_${jobId}.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(downloadUrl);
+            }
+        }
+
+        // =============================================================================
+        // APPLICATION LOGIC
+        // =============================================================================
+        
+        class ScrapingApp {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadDashboardData();
+                this.loadTemplates();
+                this.checkBackendHealth();
+            }
+
+            setupEventListeners() {
+                // Menu toggle
+                document.getElementById('menuToggle').addEventListener('click', () => {
+                    document.getElementById('sidebar').classList.toggle('open');
+                    document.getElementById('mainContainer').classList.toggle('sidebar-open');
+                });
+
+                // Tab navigation
+                document.querySelectorAll('.tab, .nav-link').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.switchTab(tab.dataset.tab);
+                    });
+                });
+
+                // Form submission
+                document.getElementById('scraperForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.startScraping();
+                });
+
+                // URL validation on input
+                document.getElementById('websiteUrl').addEventListener('input', 
+                    this.debounce(() => this.validateUrlInput(), 500)
+                );
+
+                // History search
+                document.getElementById('historySearch').addEventListener('input',
+                    this.debounce(() => this.searchHistory(), 300)
+                );
+            }
+
+            switchTab(tabName) {
+                // Update navigation
+                document.querySelectorAll('.tab, .nav-link').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll(`[data-tab="${tabName}"]`).forEach(t => t.classList.add('active'));
+
+                // Update content
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(`${tabName}-content`).classList.add('active');
+
+                // Load tab-specific data
+                switch(tabName) {
+                    case 'history':
+                        this.loadJobsHistory();
+                        break;
+                    case 'analytics':
+                        this.loadAnalytics();
+                        break;
+                    case 'templates':
+                        this.loadTemplates();
+                        break;
+                }
+            }
+
+            async checkBackendHealth() {
+                try {
+                    await API.request('/health');
+                    this.updateConnectionStatus(true);
+                } catch (error) {
+                    this.updateConnectionStatus(false);
+                }
+            }
+
+            updateConnectionStatus(connected) {
+                const indicator = document.querySelector('.status-indicator');
+                const icon = indicator.querySelector('i');
+                const text = indicator.querySelector('span');
+
+                const rootStyles = getComputedStyle(document.documentElement);
+                const successColor = rootStyles.getPropertyValue('--success-color').trim();
+                const dangerColor = rootStyles.getPropertyValue('--danger-color').trim();
+
+                if (connected) {
+                    indicator.style.background = successColor;
+                    icon.className = 'fas fa-circle';
+                    text.textContent = 'Backend Online';
+                } else {
+                    indicator.style.background = dangerColor;
+                    icon.className = 'fas fa-exclamation-triangle';
+                    text.textContent = 'Backend Offline';
+                }
+            }
+
+            async loadDashboardData() {
+                try {
+                    const data = await API.getDashboardAnalytics();
+                    this.updateDashboardStats(data.overview);
+                } catch (error) {
+                    console.error('Failed to load dashboard data:', error);
+                }
+            }
+
+            updateDashboardStats(stats) {
+                document.getElementById('totalExtractions').textContent = stats.total_jobs;
+                document.getElementById('successRate').textContent = `${stats.success_rate}%`;
+                document.getElementById('totalProducts').textContent = stats.total_products;
+                document.getElementById('avgTime').textContent = `${stats.avg_execution_time}s`;
+            }
+
+            async validateUrlInput() {
+                const url = document.getElementById('websiteUrl').value.trim();
+                const validationDiv = document.getElementById('urlValidation');
+
+                if (!url) {
+                    validationDiv.classList.add('hidden');
+                    return;
+                }
+
+                try {
+                    const result = await API.validateUrl(url);
+                    validationDiv.classList.remove('hidden');
+                    
+                    if (result.valid) {
+                        validationDiv.className = 'alert alert-success';
+                        validationDiv.innerHTML = `
+                            <i class="fas fa-check-circle"></i>
+                            URL is valid (${result.website_type} detected)
+                        `;
+                    } else {
+                        validationDiv.className = 'alert alert-warning';
+                        validationDiv.innerHTML = `
+                            <i class="fas fa-exclamation-triangle"></i>
+                            URL may not be accessible or supported
+                        `;
+                    }
+                } catch (error) {
+                    validationDiv.className = 'alert alert-danger';
+                    validationDiv.innerHTML = `
+                        <i class="fas fa-times-circle"></i>
+                        Error validating URL: ${error.message}
+                    `;
+                    validationDiv.classList.remove('hidden');
+                }
+            }
+
+            getFormSettings() {
+                return {
+                    extract_names: document.getElementById('extractNames').checked,
+                    extract_prices: document.getElementById('extractPrices').checked,
+                    extract_ratings: document.getElementById('extractRatings').checked,
+                    extract_availability: document.getElementById('extractAvailability').checked,
+                    extract_descriptions: document.getElementById('extractDescriptions').checked,
+                    extract_images: document.getElementById('extractImages').checked,
+                    extract_categories: document.getElementById('extractCategories').checked,
+                    extract_brands: document.getElementById('extractBrands').checked,
+                    max_products: parseInt(document.getElementById('maxProducts').value),
+                    delay: parseInt(document.getElementById('delay').value),
+                    use_selenium: true
+                };
+            }
+
+            async startScraping() {
+                const url = document.getElementById('websiteUrl').value.trim();
+                const settings = this.getFormSettings();
+
+                if (!url) {
+                    this.showAlert('Please enter a website URL', 'warning');
+                    return;
+                }
+
+                try {
+                    this.showLoading(true);
+                    
+                    const result = await API.startScraping(url, settings);
+                    currentJobId = result.job_id;
+                    
+                    this.showAlert(`Scraping started! Job ID: ${currentJobId}`, 'success');
+                    this.showProgressSection(true);
+                    this.startStatusPolling();
+                    
+                } catch (error) {
+                    this.showAlert(`Failed to start scraping: ${error.message}`, 'danger');
+                    this.showLoading(false);
+                }
+            }
+
+            startStatusPolling() {
+                if (statusInterval) clearInterval(statusInterval);
+                
+                statusInterval = setInterval(async () => {
+                    try {
+                        const status = await API.getJobStatus(currentJobId);
+                        this.updateProgress(status);
+
+                        if (status.status === 'completed') {
+                            this.handleScrapingComplete(status);
+                        } else if (status.status === 'failed') {
+                            this.handleScrapingFailed(status);
+                        }
+                    } catch (error) {
+                        console.error('Error polling status:', error);
+                    }
+                }, 2000);
+            }
+
+            updateProgress(status) {
+                const progressFill = document.getElementById('progressFill');
+                const progressText = document.getElementById('progressText');
+                const progressProducts = document.getElementById('progressProducts');
+                const progressLogs = document.getElementById('progressLogs');
+
+                progressFill.style.width = `${status.progress}%`;
+                progressText.textContent = `${status.progress}% Complete`;
+                progressProducts.textContent = `${status.total_products || 0} products extracted`;
+
+                if (status.error_message) {
+                    progressLogs.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> ${status.error_message}</div>`;
+                }
+            }
+
+            handleScrapingComplete(status) {
+                clearInterval(statusInterval);
+                this.showLoading(false);
+                this.showAlert('Scraping completed successfully!', 'success');
+                this.displayResults(status);
+            }
+
+            handleScrapingFailed(status) {
+                clearInterval(statusInterval);
+                this.showLoading(false);
+                this.showAlert(`Scraping failed: ${status.error_message}`, 'danger');
+            }
+
+            displayResults(status) {
+                const resultsCard = document.getElementById('resultsCard');
+                const resultsTableBody = document.getElementById('resultsTableBody');
+                const summaryProducts = document.getElementById('summaryProducts');
+
+                resultsTableBody.innerHTML = '';
+                summaryProducts.textContent = status.products.length;
+
+                status.products.forEach(product => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${product[0] || 'N/A'}</td>
+                        <td>${product[1] || 'N/A'}</td>
+                        <td>${product[2] || 'N/A'}</td>
+                        <td>${product[3] || 'N/A'}</td>
+                        <td>${product[6] || 'N/A'}</td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="viewProductDetails('${product[5]}')">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </td>
+                    `;
+                    resultsTableBody.appendChild(row);
+                });
+
+                resultsCard.classList.remove('hidden');
+            }
+
+            async loadJobsHistory() {
+                try {
+                    const data = await API.getJobsHistory(currentPage);
+                    this.displayJobsHistory(data.jobs);
+                } catch (error) {
+                    console.error('Failed to load jobs history:', error);
+                }
+            }
+
+            displayJobsHistory(jobs) {
+                const container = document.getElementById('historyContainer');
+
+                if (currentPage === 1) {
+                    container.innerHTML = '';
+                }
+
+            jobs.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card';
+                jobCard.innerHTML = `
+                    <div class="job-header">
+                        <a href="${job.url}" class="job-url" target="_blank">${job.url}</a>
+                        <span class="job-status ${job.status}">${job.status}</span>
+                    </div>
+                    <div class="job-details">
+                        <p><strong>Products:</strong> ${job.total_products || 0}</p>
+                        <p><strong>Created:</strong> ${new Date(job.created_at).toLocaleString()}</p>
+                        ${job.execution_time ? `<p><strong>Execution Time:</strong> ${job.execution_time.toFixed(2)}s</p>` : ''}
+                    </div>
+                    <div class="job-actions">
+                        <button class="btn btn-outline btn-sm" onclick="viewJobDetails('${job.job_id}')">
+                            <i class="fas fa-eye"></i> Details
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteJob('${job.job_id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                container.appendChild(jobCard);
+            });
+            }
+
+            async loadAnalytics() {
+                try {
+                    const timeframe = document.getElementById('analyticsTimeframe').value;
+                    const [dashboardData, priceTrends] = await Promise.all([
+                        API.getDashboardAnalytics(),
+                        API.getPriceTrends(timeframe)
+                    ]);
+
+                    this.updateDashboardStats(dashboardData.overview);
+                    this.renderCharts(priceTrends.trends, dashboardData);
+                } catch (error) {
+                    console.error('Failed to load analytics:', error);
+                }
+            }
+
+            renderCharts(priceTrends, dashboardData) {
+                // Simple chart rendering (you can enhance this with Chart.js)
+                const priceChart = document.getElementById('priceChart');
+                const successChart = document.getElementById('successChart');
+
+                // Price trends chart
+                const priceCtx = priceChart.getContext('2d');
+                priceCtx.clearRect(0, 0, priceChart.width, priceChart.height);
+
+                if (priceTrends.length > 0) {
+                    const maxPrice = Math.max(...priceTrends.map(t => t.avg_price));
+                    const chartHeight = 150;
+                    const chartWidth = 350;
+                    const barWidth = chartWidth / priceTrends.length;
+
+                    priceTrends.forEach((trend, index) => {
+                        const barHeight = (trend.avg_price / maxPrice) * chartHeight;
+                        const x = index * barWidth + 10;
+                        const y = chartHeight - barHeight + 20;
+
+                        priceCtx.fillStyle = '#2563eb';
+                        priceCtx.fillRect(x, y, barWidth - 5, barHeight);
+
+                        priceCtx.fillStyle = '#000';
+                        priceCtx.font = '10px Arial';
+                        priceCtx.fillText(trend.date, x, chartHeight + 35);
+                        priceCtx.fillText(`$${trend.avg_price}`, x, y - 5);
+                    });
+                }
+
+                // Success rate chart
+                const successCtx = successChart.getContext('2d');
+                successCtx.clearRect(0, 0, successChart.width, successChart.height);
+
+                const successRate = dashboardData.overview.success_rate;
+                successCtx.beginPath();
+                successCtx.arc(200, 100, 60, 0, 2 * Math.PI);
+                successCtx.fillStyle = successRate >= 80 ? '#059669' : successRate >= 60 ? '#d97706' : '#dc2626';
+                successCtx.fill();
+
+                successCtx.fillStyle = '#fff';
+                successCtx.font = '24px Arial';
+                successCtx.textAlign = 'center';
+                successCtx.fillText(`${successRate}%`, 200, 110);
+            }
+
+            async loadTemplates() {
+                try {
+                    const data = await API.getTemplates();
+                    this.displayTemplates(data.templates);
+                } catch (error) {
+                    console.error('Failed to load templates:', error);
+                }
+            }
+
+            displayTemplates(templates) {
+                const container = document.getElementById('templatesGrid');
+                container.innerHTML = '';
+
+                Object.entries(templates).forEach(([key, template]) => {
+                    const templateCard = document.createElement('div');
+                    templateCard.className = 'template-card';
+                    templateCard.innerHTML = `
+                        <h4>${template.name}</h4>
+                        <p>${template.description}</p>
+                        <button class="btn btn-primary btn-sm" onclick="applyTemplate('${key}')">
+                            <i class="fas fa-check"></i> Use Template
+                        </button>
+                    `;
+                    container.appendChild(templateCard);
+                });
+            }
+
+            showAlert(message, type = 'info') {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type}`;
+                alertDiv.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+
+                const container = document.querySelector('.content');
+                container.insertBefore(alertDiv, container.firstChild);
+
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 5000);
+            }
+
+            showLoading(show) {
+                const overlay = document.getElementById('loadingOverlay');
+                overlay.style.display = show ? 'flex' : 'none';
+            }
+
+            showProgressSection(show) {
+                const progressContainer = document.getElementById('progressContainer');
+                progressContainer.classList.toggle('hidden', !show);
+            }
+
+            debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+        }
+
+        // =============================================================================
+        // GLOBAL FUNCTIONS
+        // =============================================================================
+
+        function validateUrl() {
+            const app = new ScrapingApp();
+            app.validateUrlInput();
+        }
+
+        async function previewScraping() {
+            const url = document.getElementById('websiteUrl').value.trim();
+            const category = document.getElementById('productCategory').value.trim();
+            const maxProducts = parseInt(document.getElementById('maxProducts').value);
+            const delay = parseInt(document.getElementById('delay').value);
+
+            if (!url) {
+                alert('Please enter a website URL');
+                return;
+            }
+
+            try {
+                showLoading(true);
+
+                const response = await fetch('http://localhost:5000/api/scrape/preview', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        url: url,
+                        category: category,
+                        settings: {
+                            max_products: maxProducts,
+                            delay: delay,
+                            extract_names: true,
+                            extract_prices: true,
+                            extract_ratings: true,
+                            extract_availability: true
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    alert(`Preview failed: ${errorData.error || 'Unknown error'}`);
+                    showLoading(false);
+                    return;
+                }
+
+                const data = await response.json();
+                showLoading(false);
+                displayPreviewResults(data.products);
+
+            } catch (error) {
+                alert(`Preview error: ${error.message}`);
+                showLoading(false);
+            }
+        }
+
+        function displayPreviewResults(products) {
+            const resultsCard = document.getElementById('resultsCard');
+            const resultsTableBody = document.getElementById('resultsTableBody');
+            const summaryProducts = document.getElementById('summaryProducts');
+
+            resultsTableBody.innerHTML = '';
+            summaryProducts.textContent = products.length;
+
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.name || 'N/A'}</td>
+                    <td>${product.price || 'N/A'}</td>
+                    <td>${product.rating || 'N/A'}</td>
+                    <td>${product.availability || 'N/A'}</td>
+                    <td>${product.category || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="viewProductDetails('${product.url}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                `;
+                resultsTableBody.appendChild(row);
+            });
+
+            resultsCard.classList.remove('hidden');
+        }
+
+        function exportData(format) {
+            if (!currentJobId) {
+                alert('No active job to export');
+                return;
+            }
+
+            API.exportData(currentJobId, format);
+        }
+
+        function loadMoreHistory() {
+            currentPage++;
+            const app = new ScrapingApp();
+            app.loadJobsHistory();
+        }
+
+        function viewJobDetails(jobId) {
+            // Implement job details view
+            alert(`Job details for ${jobId} coming soon!`);
+        }
+
+        function deleteJob(jobId) {
+            if (confirm('Are you sure you want to delete this job?')) {
+                // Implement delete functionality
+                alert('Delete functionality coming soon!');
+            }
+        }
+
+        function viewProductDetails(url) {
+            if (url && url !== 'N/A') {
+                window.open(url, '_blank');
+            }
+        }
+
+        function loadTemplate() {
+            // Implement template loading
+            alert('Template loading coming soon!');
+        }
+
+        function applyTemplate(templateKey) {
+            // Implement template application
+            alert(`Applying template: ${templateKey}`);
+        }
+
+        function showCreateTemplate() {
+            document.getElementById('templateModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function quickScrape() {
+            // Implement quick scrape functionality
+            alert('Quick scrape coming soon!');
+        }
+
+        // =============================================================================
+        // INITIALIZATION
+        // =============================================================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new ScrapingApp();
+        });
+    </script>
+</body>
+</html>
